@@ -1,27 +1,66 @@
 #pragma once
 
+#include <string>
+
+struct Datetime {
+  int day;
+  int month;
+  int hour;
+  int minute;
+
+  Datetime(int day, int month, int hour, int minute);
+  void validate() const;
+  ~Datetime();
+};
+
 class Event {
  public:
+  int id;
+  Datetime datetime;
+  int priority;
+
+  Event(int id, Datetime datetime, int priority);
+  void validate() const;
   virtual ~Event();
-  virtual void validate() const = 0;
 };
 
 class Lesson final : public Event {
  public:
-  void validate() const override;
+  std::string subject;
+  std::string teacher;
+  int duration;
+
+  Lesson(int id, Datetime datetime, int priority, const std::string& subject,
+         const std::string& teacher, int duration);
+  void validate() const;
+  ~Lesson();
 };
 
 class Deadline final : public Event {
  public:
-  void validate() const override;
+  std::string subject;
+  bool done = false;
+
+  Deadline(int id, Datetime datetime, int priority, const std::string& subject);
+  void validate() const;
 };
 
 class Exam final : public Event {
  public:
-  void validate() const override;
+  std::string subject;
+  std::string place;
+
+  Exam(int id, Datetime datetime, int priority, const std::string& subject,
+       const std::string& place);
+  void validate() const;
 };
 
 class PersonalTask final : public Event {
  public:
-  void validate() const override;
+  std::string name;
+  bool done = false;
+
+  PersonalTask(int id, Datetime datetime, int priority,
+               const std::string& name);
+  void validate() const;
 };

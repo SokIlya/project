@@ -1,9 +1,23 @@
 #pragma once
 
-#include <stdexcept>
+#include <exception>
+#include <string>
 
-class PlannerError : public std::runtime_error {};
+class PlannerError : public std::exception {
+ public:
+  explicit PlannerError(const std::string& message);
+  const char* what() const noexcept override;
 
-class ValidationError : public PlannerError {};
+ private:
+  std::string message;
+};
 
-class StorageError : public PlannerError {};
+class ValidationError : public PlannerError {
+ public:
+  explicit ValidationError(const std::string& message);
+};
+
+class StorageError : public PlannerError {
+ public:
+  explicit StorageError(const std::string& message);
+};
