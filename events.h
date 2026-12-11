@@ -41,7 +41,8 @@ class Deadline final : public Event {
   std::string subject;
   bool done = false;
 
-  Deadline(int id, Datetime datetime, int priority, const std::string& subject);
+  Deadline(int id, Datetime datetime, int priority, const std::string& subject,
+           bool done = false);
   void validate() const;
 };
 
@@ -60,7 +61,7 @@ class PersonalTask final : public Event {
   std::string name;
   bool done = false;
 
-  PersonalTask(int id, Datetime datetime, int priority,
-               const std::string& name);
+  PersonalTask(int id, Datetime datetime, int priority, const std::string& name,
+               bool done = false);
   void validate() const;
 };

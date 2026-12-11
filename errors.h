@@ -17,6 +17,11 @@ class ValidationError : public PlannerError {
   explicit ValidationError(const std::string& message);
 };
 
+class DatabaseParseError : public PlannerError {
+ public:
+  explicit DatabaseParseError(const std::string& message);
+};
+
 class StorageError : public PlannerError {
  public:
   explicit StorageError(const std::string& message);

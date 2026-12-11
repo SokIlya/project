@@ -65,8 +65,8 @@ void Lesson::validate() const {
 Lesson::~Lesson() = default;
 
 Deadline::Deadline(int id, Datetime datetime, int priority,
-                   const std::string& subject)
-    : Event(id, datetime, priority), subject(subject) {
+                   const std::string& subject, bool done)
+    : Event(id, datetime, priority), subject(subject), done(done) {
   validate();
 }
 
@@ -92,8 +92,8 @@ void Exam::validate() const {
 }
 
 PersonalTask::PersonalTask(int id, Datetime datetime, int priority,
-                           const std::string& name)
-    : Event(id, datetime, priority), name(name) {
+                           const std::string& name, bool done)
+    : Event(id, datetime, priority), name(name), done(done) {
   validate();
 }
 
