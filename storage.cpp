@@ -76,17 +76,22 @@ void DatabaseParser::parse_string(const std::string& s, int& start_index,
   ++start_index;
 }
 
+Datetime DatabaseParser::parse_date(const std::string& s, int& index) {
+  int day = parse_num(s, index, '.');
+  int month = parse_num(s, index, '.');
+  int year = parse_num(s, index);
+  return Datetime(day, month, year, 0, 0);
+}
+
 std::unique_ptr<Event> DatabaseParser::parse_line(const std::string& s) {
   int index = 0;
   int id = parse_num(s, index);
-  int day = parse_num(s, index, '.');
-  int month = parse_num(s, index);
-  int hour = parse_num(s, index, ':');
-  int minute = parse_num(s, index);
+  Datetime datetime = parse_date(s, index);
+  datetime.hour = parse_num(s, index, ':');
+  datetime.minute = parse_num(s, index);
   int priority = parse_num(s, index);
   std::string type;
   parse_string(s, index, type);
-  Datetime datetime(day, month, hour, minute);
 
   if (type == "lesson") {
     std::string subject;
@@ -125,21 +130,22 @@ std::string DatabaseParser::event_to_string(const Event& event) {
   std::ostringstream output;
   output << event.id << ' ' << std::setfill('0') << std::setw(2)
          << event.datetime.day << '.' << std::setw(2) << event.datetime.month
-         << ' ' << std::setw(2) << event.datetime.hour << ':' << std::setw(2)
-         << event.datetime.minute << ' ' << event.priority << ' ';
+         << '.' << std::setw(4) << event.datetime.year << ' ' << std::setw(2)
+         << event.datetime.hour << ':' << std::setw(2) << event.datetime.minute
+         << ' ' << event.priority << ' ' << event.type() << ' ';
 
   if (const auto* lesson = dynamic_cast<const Lesson*>(&event)) {
-    output << "lesson " << lesson->subject << ' ' << lesson->teacher << ' '
+    output << lesson->subject << ' ' << lesson->teacher << ' '
            << lesson->duration;
 
   } else if (const auto* deadline = dynamic_cast<const Deadline*>(&event)) {
-    output << "deadline " << deadline->subject << ' ' << deadline->done;
+    output << deadline->subject << ' ' << deadline->done;
 
   } else if (const auto* exam = dynamic_cast<const Exam*>(&event)) {
-    output << "exam " << exam->subject << ' ' << exam->place;
+    output << exam->subject << ' ' << exam->place;
 
   } else if (const auto* task = dynamic_cast<const PersonalTask*>(&event)) {
-    output << "personal_task " << task->name << ' ' << task->done;
+    output << task->name << ' ' << task->done;
 
   } else {
     throw DatabaseParseError("unknown event type");

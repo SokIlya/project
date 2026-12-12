@@ -81,20 +81,40 @@ void Planner::remove(int id) {
   unsaved_changes = true;
 }
 
-std::vector<const Event*> Planner::list() const {
+const std::vector<std::unique_ptr<Event>>& Planner::events_for_list() const {
   if (database == nullptr) {
     throw StorageError("no connection to list");
   }
-
-  return list_events(registry.events());
+  return registry.events();
 }
 
-std::vector<const Event*> Planner::list_priorities() const {
-  if (database == nullptr) {
-    throw StorageError("no connection to list priorities");
-  }
+std::vector<const Event*> Planner::list() const {
+  return list_events(events_for_list());
+}
 
-  return list_priority_events(registry.events());
+std::vector<const Event*> Planner::list_date(const Datetime& date) const {
+  return list_events(events_for_list(), [&date](const Event& event) {
+    return event.datetime.date() == date.date();
+  });
+}
+
+std::vector<const Event*> Planner::list_week(int year, int week) const {
+  return list_week_events(events_for_list(), year, week);
+}
+
+std::vector<const Event*> Planner::list_type(const std::string& type) const {
+  if (type != "lesson" && type != "deadline" && type != "exam" &&
+      type != "personal_task") {
+    throw ValidationError("unknown event type");
+  }
+  return list_events(events_for_list(), [&type](const Event& event) {
+    return event.type() == type;
+  });
+}
+
+std::vector<const Event*> Planner::list_priorities(int min_priority,
+                                                   int max_priority) const {
+  return list_priority_events(events_for_list(), min_priority, max_priority);
 }
 
 Event& Planner::event_for_update(int id) {

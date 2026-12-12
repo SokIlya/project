@@ -27,7 +27,8 @@ class EventUpdate {
              name == "name";
     } else if (std::is_same_v<T, int>) {
       return name == "priority" || name == "duration" || name == "day" ||
-             name == "month" || name == "hour" || name == "minute";
+             name == "month" || name == "year" || name == "hour" ||
+             name == "minute";
     } else {
       return name == "done";
     }
@@ -88,6 +89,8 @@ class EventUpdate {
         return &event.datetime.day;
       } else if (field == "month") {
         return &event.datetime.month;
+      } else if (field == "year") {
+        return &event.datetime.year;
       } else if (field == "hour") {
         return &event.datetime.hour;
       } else if (field == "minute") {

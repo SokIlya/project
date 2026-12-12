@@ -2,9 +2,9 @@
 
 #include <iostream>
 #include <memory>
-#include <optional>
 #include <string>
 #include <variant>
+#include <vector>
 
 #include "events.h"
 
@@ -17,6 +17,12 @@ struct Command {
   std::string path = {};
   std::string field = {};
   std::variant<std::string, int, bool> value = std::string{};
+  Datetime date{1, 1, 2026, 0, 0};
+  int year = 0;
+  int week = 0;
+  std::string type = {};
+  int min_priority = 8;
+  int max_priority = 10;
 };
 
 class ConsoleInput {
@@ -36,5 +42,6 @@ class ConsoleUI {
   std::ostream& output;
 
   void print_help() const;
+  void print_events(const std::vector<const Event*>& events) const;
   void disconnect_with_confirmation();
 };

@@ -9,7 +9,7 @@
 struct DatabaseParser {
   /*
   format
-  id DD.MM hh:mm priority type other_args
+  id DD.MM.YYYY hh:mm priority type other_args
 
   other args
   lesson: subject teacher duration
@@ -25,6 +25,8 @@ struct DatabaseParser {
 
   void parse_string(const std::string& s, int& start_index,
                     std::string& buffer);
+
+  Datetime parse_date(const std::string& s, int& index);
 
   std::unique_ptr<Event> parse_line(const std::string& s);
 

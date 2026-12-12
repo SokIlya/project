@@ -2,17 +2,19 @@
 
 #include "errors.h"
 
-Datetime::Datetime(int day, int month, int hour, int minute)
-    : day(day), month(month), hour(hour), minute(minute) {
+Datetime::Datetime(int day, int month, int year, int hour, int minute)
+    : day(day), month(month), year(year), hour(hour), minute(minute) {
   validate();
 }
 
+std::chrono::year_month_day Datetime::date() const {
+  return std::chrono::year{year} / month / day;
+}
+
 void Datetime::validate() const {
-  if (day < 1 || day > 31) {
-    throw ValidationError("day must be from 1 to 31");
-  }
-  if (month < 1 || month > 12) {
-    throw ValidationError("month must be from 1 to 12");
+  if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 ||
+      day > 31 || !date().ok()) {
+    throw ValidationError("invalid date");
   }
   if (hour < 0 || hour > 23) {
     throw ValidationError("hour must be from 0 to 23");

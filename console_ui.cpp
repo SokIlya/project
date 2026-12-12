@@ -59,8 +59,36 @@ Command ConsoleInput::parse(const std::string& line) const {
     return Command{std::move(name), nullptr, id};
   }
 
-  if (name == "list" || name == "list_priorities") {
+  if (name == "list") {
     return Command{std::move(name), nullptr};
+  }
+
+  if (name == "list_date") {
+    Command command{std::move(name), nullptr};
+    command.date = parser.parse_date(line, index);
+    return command;
+  }
+
+  if (name == "list_week") {
+    Command command{std::move(name), nullptr};
+    command.year = parser.parse_num(line, index);
+    command.week = parser.parse_num(line, index);
+    return command;
+  }
+
+  if (name == "list_type") {
+    Command command{std::move(name), nullptr};
+    parser.parse_string(line, index, command.type);
+    return command;
+  }
+
+  if (name == "list_priorities") {
+    Command command{std::move(name), nullptr};
+    if (line.find_first_not_of(' ', index) != std::string::npos) {
+      command.min_priority = parser.parse_num(line, index);
+      command.max_priority = parser.parse_num(line, index);
+    }
+    return command;
   }
 
   if (name == "update") {
@@ -103,7 +131,7 @@ void ConsoleUI::print_help() const {
          << "connect filename.db - connect to database\n"
          << "save - save changes\n"
          << "disconnect - disconnect from database\n"
-         << "add id DD.MM hh:mm priority type other_args - add event\n"
+         << "add id DD.MM.YYYY hh:mm priority type other_args - add event\n"
          << "  lesson: subject teacher duration\n"
          << "  deadline: subject done\n"
          << "  exam: subject place\n"
@@ -111,13 +139,28 @@ void ConsoleUI::print_help() const {
          << "  done: 0 or 1; priority: from 0 to 10\n"
          << "remove id - delete event by id\n"
          << "list - show all events in chronological order\n"
-         << "list_priorities - show events with priority 8 or higher\n"
+         << "list_date DD.MM.YYYY - show events for one day\n"
+         << "list_week YYYY N - show ISO week N, Monday to Sunday\n"
+         << "list_type type - lesson, deadline, exam or personal_task\n"
+         << "list_priorities [min max] - highest first, default 8 to 10\n"
          << "update id field new_value - update event field\n"
          << "  string: teacher, subject, place, name\n"
-         << "  int: priority, duration, day, month, hour, minute\n"
+         << "  int: priority, duration, day, month, year, hour, minute\n"
          << "  bool: done (0 or 1)\n"
          << "help - print list of commands\n"
          << "quit - exit program\n";
+}
+
+void ConsoleUI::print_events(const std::vector<const Event*>& events) const {
+  if (events.empty()) {
+    output << "no events\n";
+    return;
+  }
+
+  DatabaseParser formatter;
+  for (const Event* event : events) {
+    output << formatter.event_to_string(*event) << '\n';
+  }
 }
 
 void ConsoleUI::disconnect_with_confirmation() {
@@ -179,9 +222,21 @@ void ConsoleUI::run() {
       } else if (command.name == "remove") {
         planner.remove(command.id);
 
-      } else if (command.name == "list" || command.name == "list_priorities") {
-        const auto events{command.name == "list" ? planner.list()
-                                                 : planner.list_priorities()};
+      } else if (command.name == "list") {
+        print_events(planner.list());
+
+      } else if (command.name == "list_date") {
+        print_events(planner.list_date(command.date));
+
+      } else if (command.name == "list_week") {
+        print_events(planner.list_week(command.year, command.week));
+
+      } else if (command.name == "list_type") {
+        print_events(planner.list_type(command.type));
+
+      } else if (command.name == "list_priorities") {
+        print_events(planner.list_priorities(command.min_priority,
+                                             command.max_priority));
 
       } else if (command.name == "update") {
         std::visit(
