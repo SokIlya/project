@@ -69,18 +69,15 @@ Command ConsoleInput::parse(const std::string& line) const {
       throw CommandParserError("no new value");
     }
 
-    if (command.field == "teacher" || command.field == "subject" ||
-        command.field == "place" || command.field == "name") {
+    if (EventUpdate<std::string>::supports_field(command.field)) {
       std::string value;
       parser.parse_string(line, index, value);
       command.value = std::move(value);
 
-    } else if (command.field == "priority" || command.field == "duration" ||
-               command.field == "day" || command.field == "month" ||
-               command.field == "hour" || command.field == "minute") {
+    } else if (EventUpdate<int>::supports_field(command.field)) {
       command.value = parser.parse_num(line, index);
 
-    } else if (command.field == "done") {
+    } else if (EventUpdate<bool>::supports_field(command.field)) {
       command.value = parser.parse_bool(line, index);
 
     } else {
@@ -179,7 +176,7 @@ void ConsoleUI::run() {
       } else if (command.name == "update") {
         std::visit(
             [&](const auto& value) {
-              planner.update(command.id, command.field, value);
+              planner.update(command.id, EventUpdate(command.field, value));
             },
             command.value);
       }

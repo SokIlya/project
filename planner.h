@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "event_update.h"
 #include "registry.h"
 #include "storage.h"
 
@@ -14,15 +15,18 @@ class Planner {
   void create(const std::string& path);
   void add(std::unique_ptr<Event> event);
   void remove(int id);
-  void update(int id, const std::string& str_field, const std::string& value);
-  void update(int id, const std::string& int_field, int value);
-  void update(int id, const std::string& bool_field, bool value);
+  template <typename T>
+  void update(int id, const EventUpdate<T>& change) {
+    change.apply(event_for_update(id));
+    unsaved_changes = true;
+  }
   void save_changes();
   void disconnect();
   bool is_connected() const;
   bool has_unsaved_changes() const;
 
  private:
+  Event& event_for_update(int id);
   Registry registry;
   std::unique_ptr<DatabaseGuard> database;
   bool unsaved_changes = false;
