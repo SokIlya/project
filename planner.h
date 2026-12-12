@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "event_update.h"
 #include "registry.h"
@@ -15,6 +16,8 @@ class Planner {
   void create(const std::string& path);
   void add(std::unique_ptr<Event> event);
   void remove(int id);
+  std::vector<const Event*> list() const;
+  std::vector<const Event*> list_priorities() const;
   template <typename T>
   void update(int id, const EventUpdate<T>& change) {
     change.apply(event_for_update(id));

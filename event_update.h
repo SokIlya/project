@@ -54,7 +54,7 @@ class EventUpdate {
   T value;
 
   T* find_field(Event& event) const {
-    if (std::is_same_v<T, std::string>) {
+    if constexpr (std::is_same_v<T, std::string>) {
       if (field == "teacher") {
         if (auto* lesson = dynamic_cast<Lesson*>(&event)) {
           return &lesson->teacher;
@@ -77,7 +77,7 @@ class EventUpdate {
         }
       }
 
-    } else if (std::is_same_v<T, int>) {
+    } else if constexpr (std::is_same_v<T, int>) {
       if (field == "priority") {
         return &event.priority;
       } else if (field == "duration") {

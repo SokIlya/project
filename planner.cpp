@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "errors.h"
+#include "event_queries.h"
 
 Planner::Planner() = default;
 
@@ -78,6 +79,22 @@ void Planner::remove(int id) {
 
   registry.remove(static_cast<std::size_t>(found - events.begin()));
   unsaved_changes = true;
+}
+
+std::vector<const Event*> Planner::list() const {
+  if (database == nullptr) {
+    throw StorageError("no connection to list");
+  }
+
+  return list_events(registry.events());
+}
+
+std::vector<const Event*> Planner::list_priorities() const {
+  if (database == nullptr) {
+    throw StorageError("no connection to list priorities");
+  }
+
+  return list_priority_events(registry.events());
 }
 
 Event& Planner::event_for_update(int id) {

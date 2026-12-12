@@ -59,6 +59,10 @@ Command ConsoleInput::parse(const std::string& line) const {
     return Command{std::move(name), nullptr, id};
   }
 
+  if (name == "list" || name == "list_priorities") {
+    return Command{std::move(name), nullptr};
+  }
+
   if (name == "update") {
     Command command;
     command.name = std::move(name);
@@ -106,6 +110,8 @@ void ConsoleUI::print_help() const {
          << "  personal_task: name done\n"
          << "  done: 0 or 1; priority: from 0 to 10\n"
          << "remove id - delete event by id\n"
+         << "list - show all events in chronological order\n"
+         << "list_priorities - show events with priority 8 or higher\n"
          << "update id field new_value - update event field\n"
          << "  string: teacher, subject, place, name\n"
          << "  int: priority, duration, day, month, hour, minute\n"
@@ -173,6 +179,10 @@ void ConsoleUI::run() {
       } else if (command.name == "remove") {
         planner.remove(command.id);
 
+      } else if (command.name == "list" || command.name == "list_priorities") {
+        const auto events{command.name == "list" ? planner.list()
+                                                 : planner.list_priorities()};
+
       } else if (command.name == "update") {
         std::visit(
             [&](const auto& value) {
@@ -180,11 +190,9 @@ void ConsoleUI::run() {
             },
             command.value);
       }
-
     } catch (const StorageError& error) {
       output << "error: " << error.what() << '\n';
       disconnect_with_confirmation();
-
     } catch (const std::exception& error) {
       output << "error: " << error.what() << '\n';
     }
