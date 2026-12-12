@@ -20,7 +20,7 @@ class Event {
   int priority;
 
   Event(int id, Datetime datetime, int priority);
-  void validate() const;
+  virtual void validate() const;
   virtual ~Event();
 };
 
@@ -32,7 +32,7 @@ class Lesson final : public Event {
 
   Lesson(int id, Datetime datetime, int priority, const std::string& subject,
          const std::string& teacher, int duration);
-  void validate() const;
+  void validate() const override;
   ~Lesson();
 };
 
@@ -43,7 +43,7 @@ class Deadline final : public Event {
 
   Deadline(int id, Datetime datetime, int priority, const std::string& subject,
            bool done = false);
-  void validate() const;
+  void validate() const override;
 };
 
 class Exam final : public Event {
@@ -53,7 +53,7 @@ class Exam final : public Event {
 
   Exam(int id, Datetime datetime, int priority, const std::string& subject,
        const std::string& place);
-  void validate() const;
+  void validate() const override;
 };
 
 class PersonalTask final : public Event {
@@ -63,5 +63,5 @@ class PersonalTask final : public Event {
 
   PersonalTask(int id, Datetime datetime, int priority, const std::string& name,
                bool done = false);
-  void validate() const;
+  void validate() const override;
 };

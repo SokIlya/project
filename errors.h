@@ -17,6 +17,16 @@ class ValidationError : public PlannerError {
   explicit ValidationError(const std::string& message);
 };
 
+class AddEventError : public PlannerError {
+ public:
+  explicit AddEventError(const std::string& message);
+};
+
+class RemoveEventError : public PlannerError {
+ public:
+  explicit RemoveEventError(const std::string& message);
+};
+
 class DatabaseParseError : public PlannerError {
  public:
   explicit DatabaseParseError(const std::string& message);
@@ -25,4 +35,14 @@ class DatabaseParseError : public PlannerError {
 class StorageError : public PlannerError {
  public:
   explicit StorageError(const std::string& message);
+};
+
+class RegistryError : public PlannerError {
+ public:
+  explicit RegistryError(const std::string& message);
+};
+
+class CommandParserError : public PlannerError {
+ public:
+  explicit CommandParserError(const std::string& message);
 };

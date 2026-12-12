@@ -30,6 +30,7 @@ Event::Event(int id, Datetime datetime, int priority)
 }
 
 void Event::validate() const {
+  datetime.validate();
   if (id <= 0) {
     throw ValidationError("id must be > 0");
   }
@@ -51,6 +52,7 @@ Lesson::Lesson(int id, Datetime datetime, int priority,
 }
 
 void Lesson::validate() const {
+  Event::validate();
   if (subject.size() == 0) {
     throw ValidationError("subject must be non empty");
   }
@@ -71,6 +73,7 @@ Deadline::Deadline(int id, Datetime datetime, int priority,
 }
 
 void Deadline::validate() const {
+  Event::validate();
   if (subject.size() == 0) {
     throw ValidationError("subject must be non empty");
   }
@@ -83,6 +86,7 @@ Exam::Exam(int id, Datetime datetime, int priority, const std::string& subject,
 }
 
 void Exam::validate() const {
+  Event::validate();
   if (subject.size() == 0) {
     throw ValidationError("subject must be non empty");
   }
@@ -98,6 +102,7 @@ PersonalTask::PersonalTask(int id, Datetime datetime, int priority,
 }
 
 void PersonalTask::validate() const {
+  Event::validate();
   if (name.size() == 0) {
     throw ValidationError("name must be non empty");
   }
