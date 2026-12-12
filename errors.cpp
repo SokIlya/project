@@ -13,6 +13,9 @@ AddEventError::AddEventError(const std::string& message)
 RemoveEventError::RemoveEventError(const std::string& message)
     : PlannerError(message) {}
 
+UpdateEventError::UpdateEventError(const std::string& message)
+    : PlannerError(message) {}
+
 DatabaseParseError::DatabaseParseError(const std::string& message)
     : PlannerError(message) {}
 

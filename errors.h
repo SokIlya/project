@@ -27,6 +27,11 @@ class RemoveEventError : public PlannerError {
   explicit RemoveEventError(const std::string& message);
 };
 
+class UpdateEventError : public PlannerError {
+ public:
+  explicit UpdateEventError(const std::string& message);
+};
+
 class DatabaseParseError : public PlannerError {
  public:
   explicit DatabaseParseError(const std::string& message);

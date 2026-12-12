@@ -59,6 +59,37 @@ Command ConsoleInput::parse(const std::string& line) const {
     return Command{std::move(name), nullptr, id};
   }
 
+  if (name == "update") {
+    Command command;
+    command.name = std::move(name);
+    command.id = parser.parse_num(line, index);
+    parser.parse_string(line, index, command.field);
+
+    if (static_cast<std::size_t>(index) >= line.size()) {
+      throw CommandParserError("no new value");
+    }
+
+    if (command.field == "teacher" || command.field == "subject" ||
+        command.field == "place" || command.field == "name") {
+      std::string value;
+      parser.parse_string(line, index, value);
+      command.value = std::move(value);
+
+    } else if (command.field == "priority" || command.field == "duration" ||
+               command.field == "day" || command.field == "month" ||
+               command.field == "hour" || command.field == "minute") {
+      command.value = parser.parse_num(line, index);
+
+    } else if (command.field == "done") {
+      command.value = parser.parse_bool(line, index);
+
+    } else {
+      throw CommandParserError("unknown update field: " + command.field);
+    }
+
+    return command;
+  }
+
   throw CommandParserError("unknown command: " + name);
 }
 
@@ -78,8 +109,39 @@ void ConsoleUI::print_help() const {
          << "  personal_task: name done\n"
          << "  done: 0 or 1; priority: from 0 to 10\n"
          << "remove id - delete event by id\n"
+         << "update id field new_value - update event field\n"
+         << "  string: teacher, subject, place, name\n"
+         << "  int: priority, duration, day, month, hour, minute\n"
+         << "  bool: done (0 or 1)\n"
          << "help - print list of commands\n"
          << "quit - exit program\n";
+}
+
+void ConsoleUI::disconnect_with_confirmation() {
+  if (!planner.is_connected()) {
+    return;
+  }
+
+  if (planner.has_unsaved_changes()) {
+    output << "save changes before disconnect? (y/n): ";
+    std::string answer;
+
+    while (std::getline(input, answer)) {
+      if (answer == "y") {
+        planner.save_changes();
+        output << "saved changes\n";
+        break;
+      }
+      if (answer == "n") {
+        break;
+      }
+
+      output << "enter y or n\n";
+    }
+  }
+
+  planner.disconnect();
+  output << "database disconnected\n";
 }
 
 void ConsoleUI::run() {
@@ -93,7 +155,7 @@ void ConsoleUI::run() {
         print_help();
 
       } else if (command.name == "quit") {
-        planner.disconnect();
+        disconnect_with_confirmation();
         return;
 
       } else if (command.name == "create") {
@@ -106,14 +168,25 @@ void ConsoleUI::run() {
         planner.save_changes();
 
       } else if (command.name == "disconnect") {
-        planner.disconnect();
+        disconnect_with_confirmation();
 
       } else if (command.name == "add") {
         planner.add(std::move(command.event));
 
       } else if (command.name == "remove") {
         planner.remove(command.id);
+
+      } else if (command.name == "update") {
+        std::visit(
+            [&](const auto& value) {
+              planner.update(command.id, command.field, value);
+            },
+            command.value);
       }
+
+    } catch (const StorageError& error) {
+      output << "error: " << error.what() << '\n';
+      disconnect_with_confirmation();
 
     } catch (const std::exception& error) {
       output << "error: " << error.what() << '\n';

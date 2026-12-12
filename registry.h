@@ -11,6 +11,8 @@ class Registry {
   Registry();
   Registry(const Registry&) = delete;
   Registry& operator=(const Registry&) = delete;
+  Registry(Registry&&);
+  Registry& operator=(Registry&&);
   ~Registry();
 
   void add(std::unique_ptr<Event> event);

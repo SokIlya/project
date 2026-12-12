@@ -155,6 +155,23 @@ DatabaseConnection& DatabaseConnection::instance() {
   return connection;
 }
 
+void DatabaseConnection::create(const std::string& path) {
+  if (is_active) {
+    throw StorageError("can't create, have active connection");
+  }
+  if (std::filesystem::exists(path)) {
+    throw StorageError("file already exists");
+  }
+  if (std::filesystem::path(path).extension() != ".db") {
+    throw StorageError("database file must have extension .db");
+  }
+
+  std::ofstream file(path, std::ios::app);
+  file.close();
+
+  connect(path);
+}
+
 void DatabaseConnection::connect(const std::string& path) {
   if (is_active) {
     throw StorageError("can't connect, there is other active connection");
@@ -208,9 +225,13 @@ void DatabaseConnection::disconnect() {
 
 DatabaseConnection::~DatabaseConnection() = default;
 
-DatabaseGuard::DatabaseGuard(const std::string& path_to_file)
+DatabaseGuard::DatabaseGuard(const std::string& path_to_file, Mode mode)
     : db_connection(DatabaseConnection::instance()) {
-  db_connection.connect(path_to_file);
+  if (mode == Mode::create) {
+    db_connection.create(path_to_file);
+  } else {
+    db_connection.connect(path_to_file);
+  }
 }
 
 void DatabaseGuard::load(std::vector<std::unique_ptr<Event>>& buffer) {

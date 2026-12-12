@@ -3,6 +3,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <variant>
 
 #include "events.h"
 
@@ -13,6 +14,8 @@ struct Command {
   std::unique_ptr<Event> event;
   int id = 0;
   std::string path = {};
+  std::string field = {};
+  std::variant<std::string, int, bool> value = std::string{};
 };
 
 class ConsoleInput {
@@ -32,4 +35,5 @@ class ConsoleUI {
   std::ostream& output;
 
   void print_help() const;
+  void disconnect_with_confirmation();
 };

@@ -48,6 +48,7 @@ class DatabaseConnection {
   DatabaseParser parser;
 
   DatabaseConnection();
+  void create(const std::string& path);
   void connect(const std::string& path);
   void load(std::vector<std::unique_ptr<Event>>& buffer);
   void save_changes(const std::vector<std::unique_ptr<Event>>& events);
@@ -57,7 +58,10 @@ class DatabaseConnection {
 
 class DatabaseGuard {
  public:
-  explicit DatabaseGuard(const std::string& path_to_file);
+  enum class Mode { connect, create };
+
+  explicit DatabaseGuard(const std::string& path_to_file,
+                         Mode mode = Mode::connect);
   ~DatabaseGuard();
 
   void load(std::vector<std::unique_ptr<Event>>& buffer);

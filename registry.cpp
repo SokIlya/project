@@ -7,6 +7,10 @@
 
 Registry::Registry() = default;
 
+Registry::Registry(Registry&&) = default;
+
+Registry& Registry::operator=(Registry&&) = default;
+
 Registry::~Registry() = default;
 
 void Registry::add(std::unique_ptr<Event> event) {
